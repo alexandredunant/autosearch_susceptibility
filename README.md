@@ -16,7 +16,19 @@ repeats to convergence.
 | `program.md` | The agent's operating contract. |
 | `loop.sh` | Outer driver — relaunches the agent CLI until convergence. |
 | `config.yml` | Which hazard to run + the search schedule. |
-| `data/` | **Bundled**: event `points_<hazard>.geojson` + 14 static predictor grids (`grids/*.tif`). |
+| `data/` | Event `points_<hazard>.geojson` + 14 static predictor grids — **hosted on Zenodo, not in git** (see [Data](#data)). |
+
+## Data
+
+Inputs are hosted on Zenodo, not in git:
+**[10.5281/zenodo.21360535](https://doi.org/10.5281/zenodo.21360535)**. Download
+and extract into `data/` before running (see [DATA.md](DATA.md) for the file
+manifest, grid specification, and per-layer provenance):
+
+```bash
+curl -L -o data.zip "https://zenodo.org/records/21360535/files/data.zip?download=1"
+unzip data.zip           # -> data/points_*.geojson, data/grids/*.tif
+```
 
 ## Run it
 
@@ -24,6 +36,7 @@ One hazard, one command:
 
 ```bash
 pip install -r requirements.txt
+# (download the data first — see Data above)
 python prepare.py        # build the feature matrix (one-off)
 ./loop.sh                # run to convergence (codex by default)
 ```
