@@ -1,5 +1,6 @@
 run.log
 Modelfile.*
+/data/
 __pycache__/
 *.pyc
 .autoresearch_done
