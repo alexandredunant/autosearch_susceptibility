@@ -1,0 +1,17 @@
+# Core
+numpy
+pandas
+scipy
+scikit-learn
+PyYAML
+
+# Model + interpretability
+interpret
+t2ebm
+
+# Geospatial (points + grids)
+geopandas
+rasterio
+
+# Progress figure
+matplotlib

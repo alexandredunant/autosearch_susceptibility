@@ -1,0 +1,10 @@
+run.log
+Modelfile.*
+__pycache__/
+*.pyc
+.autoresearch_done
+artifacts/features/
+artifacts/run_current/
+artifacts/run_best/
+artifacts/models/
+artifacts/maps/

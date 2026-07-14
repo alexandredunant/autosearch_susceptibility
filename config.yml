@@ -1,0 +1,6 @@
+project:
+  processes: [wildfire, landslide]
+search:
+  phase_feature: 20
+  phase_hyper: 30
+  discard_budget: 40
