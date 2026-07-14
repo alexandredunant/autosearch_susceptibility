@@ -1,5 +1,5 @@
 project:
-  processes: [wildfire, landslide]
+  processes: [wildfire]
 search:
   phase_feature: 20
   phase_hyper: 30

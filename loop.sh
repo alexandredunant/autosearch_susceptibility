@@ -105,10 +105,16 @@ budget = load_config("config.yml").discard_budget  # author-set, search: in conf
 ledger = Path("artifacts/experiments/experiments.tsv")
 if not ledger.exists():
     sys.exit(1)
+lines = ledger.read_text().strip().splitlines()
+if len(lines) < 2:
+    sys.exit(1)
+header = lines[0].split("\t")
+si = header.index("status")  # locate by name (robust to added columns like val_roc_auc)
 consecutive = 0
-for line in ledger.read_text().strip().splitlines()[1:]:
-    status = line.split("\t")[4] if len(line.split("\t")) > 4 else ""
-    if status == "keep":
+for line in lines[1:]:
+    cols = line.split("\t")
+    status = cols[si] if len(cols) > si else ""
+    if status in ("keep", "baseline"):
         consecutive = 0
     elif status in ("discard", "crash"):
         consecutive += 1

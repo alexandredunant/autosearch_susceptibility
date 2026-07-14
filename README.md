@@ -1,13 +1,11 @@
 # autosearch_susceptibility
 
 Self-contained autonomous research loop that searches for the best **interpretable
-static susceptibility model** (an Explainable Boosting Machine) for point-mapped
-natural hazards. This repository bundles the data and runs **wildfire** and
-**landslide** from scratch, back to back, so the results are reproducible from a
-clean clone. In the spirit of
-[karpathy/autoresearch](https://github.com/karpathy/autoresearch): an agent edits
-one file, trains, keeps or discards against a git-backed ledger, and repeats to
-convergence.
+static susceptibility model** (an Explainable Boosting Machine) for a point-mapped
+natural hazard. Bundled data lets you reproduce a run from a clean clone. In the
+spirit of [karpathy/autoresearch](https://github.com/karpathy/autoresearch): an
+agent edits one file, trains, keeps or discards against a git-backed ledger, and
+repeats to convergence.
 
 ## What's inside
 
@@ -17,8 +15,31 @@ convergence.
 | `train.py` | The experiment: feature selection + EBM config. The only file the agent edits. Ships at the null baseline. |
 | `program.md` | The agent's operating contract. |
 | `loop.sh` | Outer driver — relaunches the agent CLI until convergence. |
-| `run_all.sh` | Runs every hazard from scratch, back to back. |
-| `data/` | **Bundled**: `points_{wildfire,landslide}.geojson` + 14 static predictor grids (`grids/*.tif`). |
+| `config.yml` | Which hazard to run + the search schedule. |
+| `data/` | **Bundled**: event `points_<hazard>.geojson` + 14 static predictor grids (`grids/*.tif`). |
+
+## Run it
+
+One hazard, one command:
+
+```bash
+pip install -r requirements.txt
+python prepare.py        # build the feature matrix (one-off)
+./loop.sh                # run to convergence (codex by default)
+```
+
+`config.yml` names the hazard — it ships pinned to `wildfire`; point it at any
+`data/points_<hazard>.geojson` to run that hazard instead:
+
+```yaml
+project:
+  processes: [wildfire]   # the single hazard this run targets
+```
+
+Any CLI `loop.sh` supports can drive it — `AGENT=` one of `codex` (default),
+`claude`, `opencode` (free DeepSeek), `gemini`, or `ollama` (local). Because all
+state lives in git + the ledger, you can stop any time, switch CLIs, and resume
+from the same ledger row.
 
 ## Metrics
 
@@ -28,11 +49,9 @@ convergence.
   informational only**; printed by `train.py` and recorded in the ledger, never
   used for keep/discard.
 
-Both appear as columns in `artifacts/experiments/experiments.tsv`.
-
 ## Search schedule (feature-first)
 
-Set in `config.yml` (`search:`), enforced by `program.md`:
+Set in `config.yml` (`search:`) and enforced by `program.md`:
 
 ```yaml
 search:
@@ -41,49 +60,23 @@ search:
   discard_budget: 40  # stop after 40 consecutive discards
 ```
 
-The feature phase is deliberately long and **hyperparameter changes are forbidden
-while D < phase_feature**, so the agent exhausts feature ideas (include/exclude
-patterns, derived transforms, pruning weak terms from `explain.md`) before tuning
-the model.
+Hyperparameter changes are forbidden while `D < phase_feature`, so the agent
+exhausts feature ideas (include/exclude patterns, derived transforms, pruning
+weak terms from `explain.md`) before tuning the model.
 
-## Run it
-
-One command runs both hazards from scratch to convergence:
-
-```bash
-pip install -r requirements.txt
-./run_all.sh                 # codex (default); or AGENT=claude ./run_all.sh
-```
-
-Or one hazard at a time:
-
-```bash
-git checkout autosearch/wildfire     # (or autosearch/landslide)
-python prepare.py                    # build features (one-off)
-./loop.sh                            # run to convergence
-```
-
-Any CLI `loop.sh` supports can drive it — `AGENT=` one of `codex` (default),
-`claude`, `opencode` (free DeepSeek), `gemini`, or `ollama` (local). Because all
-state lives in git + the ledger, you can stop any time, switch CLIs, and resume
-from the same ledger row.
-
-## One branch per hazard
-
-`main` holds the code + data. Each hazard runs on its own branch
-(`autosearch/wildfire`, `autosearch/landslide`) with `config.yml` pinned to that
-process and its own ledger, best score, best model, and susceptibility map — so
-the two runs are fully independent.
-
-## Outputs (per hazard branch)
+## Outputs
 
 - `artifacts/experiments/experiments.tsv` — the ledger (one row per experiment;
   `val_pr_auc`, `val_roc_auc`, verbose description).
-- `artifacts/run_best/explain.md` — what the best model learned (term
-  importances + TalkToEBM shape-function renderings).
+- `artifacts/run_best/explain.md` — what the best model learned (term importances
+  + TalkToEBM shape-function renderings).
 - `artifacts/models/best_model.pkl` — best model bundle.
 - `artifacts/maps/susceptibility_<hazard>.tif` — susceptibility grid
   (`python prepare.py --predict-map`).
 
-Features and run artifacts are regenerated (gitignored); the point inventories
-and predictor grids are committed so the runs are reproducible from scratch.
+Features and run artifacts are regenerated (gitignored); the point inventory and
+predictor grids are committed so the run is reproducible from scratch.
+
+> To run a **different hazard**, set `config.yml` to it and start fresh (back up
+> `artifacts/experiments/experiments.tsv` first if you want to keep the previous
+> run's ledger). One hazard per run keeps the loop and the ledger simple.
